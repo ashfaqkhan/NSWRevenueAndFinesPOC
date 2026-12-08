@@ -13,7 +13,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "fines.security.issuer=https://issuer.example",
+        "fines.security.jwk-set-uri=https://issuer.example/keys",
+        "fines.security.audience=fines-api"
+})
 @Transactional
 class SchemaIntegrationTest {
     @Autowired
@@ -24,7 +28,7 @@ class SchemaIntegrationTest {
 
     @Test
     void migrationCreatesTables() {
-        assertEquals("1", flyway.info().current().getVersion().getVersion());
+        assertEquals("2", flyway.info().current().getVersion().getVersion());
         for (String table : new String[] {"FINES", "FINE_REVIEWS", "PAYMENTS", "NOTIFICATIONS", "AUDIT_EVENTS"}) {
             assertEquals(1, jdbc.queryForObject(
                     "select count(*) from information_schema.tables where table_schema = 'PUBLIC' and table_name = ?",
